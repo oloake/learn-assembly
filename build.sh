@@ -1,19 +1,23 @@
 #!/bin/bash
 
-# Usage: ./build.sh sourcefile.s
+# Usage: ./build.sh source1.s [source2.s ...] output_binary
 
 set -e
 
-if [ $# -ne 1 ]; then
-  echo "Usage: $0 <sourcefile.s>"
+if [ $# -lt 2 ]; then
+  echo "Usage: $0 <source1.s> [source2.s ...] <output_binary>"
   exit 1
 fi
 
-src="$1"
-base=$(basename "$src" .s)
-obj="${base}.o"
-out="bin/${base}"
-
+out="bin/${!#}"
 mkdir -p bin
 
-as "$src" -o "$obj" && ld "$obj" -o "$out"
+obj_files=()
+for src in "${@:1:$(($#-1))}"; do
+  base=$(basename "$src" .s)
+  obj="${base}.o"
+  as "$src" -o "$obj"
+  obj_files+=("$obj")
+done
+
+ld "${obj_files[@]}" -o "$out"
